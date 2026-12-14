@@ -216,7 +216,7 @@ python3 scripts/preparar_calibracao.py "$SEQ/audit.json" \
 
 Use a frequência nominal da câmera se for diferente de 30. A sequência tem RGB, `depth/` em PNG de 16 bits em **milímetros**, `associations.txt`, `groundtruth.tum` e `audit.json`. O gerador copia intrínsecos do `CameraInfo` do Husky, não os do TUM, o YAML usa `RGBD.DepthMapFactor: 1000.0`.
 
-## 7. Executar a comparação pareada
+## 7. Executar a comparação
 
 Com o Gazebo fechado, use `SEQ` e `CFG` da etapa anterior, ou aponte para a sequência original e a calibração correspondente. No mesmo terminal da preparação:
 
