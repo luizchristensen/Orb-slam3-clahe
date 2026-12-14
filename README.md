@@ -40,7 +40,7 @@ resultados/
     SHA256SUMS
 ```
 
-As pastas `dados/`, `sequencias/`, `execucoes/` e `dependencias/` são locais. Execute os blocos em **Bash**, da raiz do projeto. Nas etapas com vários terminais, abra cada um na raiz e carregue o ambiente ROS em cada terminal que o usar.
+As pastas `dados/`, `sequencias/`, `execucoes/` e `dependencias/` são locais.
 
 ## 3. Recalcular ATE, RPE e cobertura do artigo
 
@@ -91,7 +91,7 @@ git clone -b v0.6 https://github.com/stevenlovegrove/Pangolin.git dependencias/P
 git clone -b 'c++14_comp' https://github.com/UZ-SLAMLab/ORB_SLAM3.git dependencias/ORB_SLAM3
 ```
 
-Se os repositórios já existirem, não clone por cima. Execute um bloco de compilação por vez, com o Gazebo fechado, e pare no primeiro erro:
+Se os repositórios já existirem, não clone por cima e execute um bloco de compilação por vez, com o Gazebo fechado e pare no primeiro erro:
 
 ```bash
 cmake -S dependencias/Pangolin -B dependencias/Pangolin/build \
@@ -130,11 +130,9 @@ test -r "$TUM/rgb/1305031102.175304.png" && mkdir -p execucoes/teste_tum && (
 )
 ```
 
-Esse teste só valida a instalação. **Nunca use a trajetória ou o YAML do TUM na avaliação do piloto do Husky.**
-
 ## 5. Configurar o Husky e gravar um novo percurso
 
-Pule esta etapa se você já tiver uma sequência exportada ou o rosbag com a referência necessária. Siga a [instalação do Humble no Ubuntu 22.04](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) e a [instalação da Clearpath](https://docs.clearpathrobotics.com/docs/ros2humble/ros/installation/offboard_pc/). Use o pacote do Humble compatível com o **Gazebo Fortress** (`ign gazebo --versions`, série 6.x), não a receita do Gazebo Classic. Após configurar os repositórios:
+Use o pacote do Humble compatível com o **Gazebo Fortress** (`ign gazebo --versions`, série 6.x):
 
 ```bash
 sudo apt update
@@ -148,7 +146,7 @@ ign gazebo --versions
 
 ### 5.1. Terminal 1 — simulador
 
-Se já tiver um `robot.yaml` funcional, preserve-o. Caso contrário, copie o exemplo **uma vez**. Ajuste `platform.extras.urdf.path` no arquivo local para o caminho absoluto mostrado por `realpath`. Não crie um segundo bloco `platform` ou `extras`. A câmera do exemplo é uma RealSense RGB-D simulada voltada para a frente; confirme a geometria no SDF efetivo, não pela aparência da montagem.
+Se já tiver um `robot.yaml` funcional, preserve-o, a câmera do exemplo é uma RealSense RGB-D simulada voltada para a frente.
 
 ```bash
 cp -n config/robot.example.yaml robot.yaml
