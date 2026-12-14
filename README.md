@@ -13,7 +13,7 @@ Este repositório acompanha o artigo sobre a **comparação do ORB-SLAM3 RGB-D c
 | **Reexecutar o SLAM sobre o piloto original** | Sequência original com PNGs de cor e profundidade, `associations.txt`, `groundtruth.tum`, `husky_rgbd.yaml` original e versão do software registrada, ou o bag original com a descrição geométrica necessária para exportá-lo. | [Compilar](#4-compilar-e-testar-o-orb-slam3) e [Comparar](#7-executar-a-comparação-pareada) |
 | **Repetir o protocolo com um percurso novo** | Ubuntu 22.04, ROS 2 Humble, Clearpath, Gazebo Fortress e ORB-SLAM3. O resultado não tem de ser igual ao do piloto. | [Aquisição](#5-configurar-o-husky-e-gravar-um-novo-percurso) |
 
-**Disponibilidade dos dados:** este pacote inclui as trajetórias, as associações e os resultados derivados. **Não inclui o rosbag original, os PNGs do piloto, o `robot.yaml` efetivo nem o `husky_rgbd.yaml` original.** Para reprodução de ponta a ponta com os mesmos quadros, o mantenedor deve recuperar esses arquivos do projeto local e indicar a versão e a localização do conjunto de dados, se puder publicá-lo. Uma coleta nova não substitui o piloto original.
+**Disponibilidade dos dados:** este pacote inclui as trajetórias, as associações e os resultados derivados. **Não inclui o rosbag original, os PNGs do piloto, o `robot.yaml` efetivo nem o `husky_rgbd.yaml` original.** Para reprodução de ponta a ponta com os mesmos quadros.
 
 ## 2. Estrutura
 
@@ -91,7 +91,7 @@ git clone -b v0.6 https://github.com/stevenlovegrove/Pangolin.git dependencias/P
 git clone -b 'c++14_comp' https://github.com/UZ-SLAMLab/ORB_SLAM3.git dependencias/ORB_SLAM3
 ```
 
-Se os repositórios já existirem, não clone por cima e execute um bloco de compilação por vez, com o Gazebo fechado e pare no primeiro erro:
+Se os repositórios já existirem, não clone por cima e execute um bloco de compilação por vez com o Gazebo fechado e pare no primeiro erro:
 
 ```bash
 cmake -S dependencias/Pangolin -B dependencias/Pangolin/build \
@@ -113,22 +113,6 @@ test -s "$ORB/Thirdparty/g2o/lib/libg2o.so" &&
 cmake --build "$ORB/build" --target rgbd_tum --parallel 2
 ```
 
-A ordem importa: no projeto, o ORB-SLAM3 liga o `libg2o.so` fornecido em `Thirdparty`. Se o build disser `No rule to make target ... libg2o.so`, confirme se o alvo `g2o` foi compilado. Se houver `GLXBadFBConfig`, altere apenas o argumento do visualizador na chamada `ORB_SLAM3::System` em `Examples/RGB-D/rgbd_tum.cc` de `true` para `false`, recompile `rgbd_tum`, registre a alteração e use **a mesma configuração nas duas condições**. Para reproduzir o ensaio histórico, mantenha a configuração original quando conhecida; compare tempos novos à parte.
-
-**Teste opcional da instalação:** baixe o arquivo **tgz `fr1/xyz`** da [TUM](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download), não o rosbag. Coloque o arquivo na pasta `dados/` e rode:
-
-```bash
-ORB="$PWD/dependencias/ORB_SLAM3"
-tar -xzf dados/rgbd_dataset_freiburg1_xyz.tgz -C dados
-TUM="$PWD/dados/rgbd_dataset_freiburg1_xyz"
-test -r "$TUM/rgb/1305031102.175304.png" && mkdir -p execucoes/teste_tum && (
-  cd execucoes/teste_tum &&
-  "$ORB/Examples/RGB-D/rgbd_tum" "$ORB/Vocabulary/ORBvoc.txt" \
-    "$ORB/Examples/RGB-D/TUM1.yaml" "$TUM" \
-    "$ORB/Examples/RGB-D/associations/fr1_xyz.txt" &&
-  test -s CameraTrajectory.txt
-)
-```
 
 ## 5. Configurar o Husky e gravar um novo percurso
 
@@ -180,9 +164,9 @@ timeout 10s ros2 topic echo /experimento/gt_model --once
 timeout 10s ros2 topic echo /clock --once
 ```
 
-Espere `rgb8`, `32FC1`, calibração válida e pose com `frame_id: world` e `child_frame_id: husky_model`. Em `rqt_image_view`, escolha o tópico da câmera do Husky, **não** `/overhead_camera/image`. Se `/experimento/gt_model` não chegar, consulte `ign topic -l` e o log do simulador: sem publicação do Gazebo, a ponte sozinha não resolve. Não use odometria de rodas no lugar da pose verdadeira.
+Espere `rgb8`, `32FC1`, calibração válida e pose com `frame_id: world` e `child_frame_id: husky_model`. Em `rqt_image_view`, escolha o tópico da câmera do Husky, **não** `/overhead_camera/image`. Se `/experimento/gt_model` não chegar, consulte `ign topic -l` e o log do simulador.
 
-Salve a descrição do robô enquanto o simulador está ativo. Se o nome do nó for diferente, localize-o com `ros2 node list | grep robot_state_publisher` e ajuste o comando:
+Salve a descrição do robô enquanto o simulador está ativo, se o nome do nó for diferente localize com `ros2 node list | grep robot_state_publisher` e ajuste o comando:
 
 ```bash
 mkdir -p dados sequencias execucoes
